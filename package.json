@@ -1,0 +1,21 @@
+{
+  "name": "practice-playwright-learning",
+  "version": "1.0.0",
+  "description": "Learning",
+  "main": "index.js",
+  "scripts": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/thakurashima1/practice-playwright-learning.git"
+  },
+  "keywords": [],
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/thakurashima1/practice-playwright-learning/issues"
+  },
+  "homepage": "https://github.com/thakurashima1/practice-playwright-learning#readme",
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.6"
+  }
+}
