@@ -1,116 +1,71 @@
 
 const { test, expect } = require('@playwright/test');
+const { ProductSearchPage } = require('../../src/pages/ProductSearchPage');
 
-test('A3 - Search Product and Apply Filters', async ({ page }) => {
+test('A3 - Search Product and Apply Filters @regression', async ({ page }) => {
 
     // =====================================
-    // STEP 1: OPEN TOOLSHOP
+    // STEP 1: INITIALIZE PAGE OBJECT
     // =====================================
 
-    await page.goto('/');
+    const productSearchPage = new ProductSearchPage(page);
+
+    // =====================================
+    // STEP 2: OPEN TOOLSHOP HOMEPAGE
+    // =====================================
+
+    await productSearchPage.navigate();
 
     console.log('Toolshop homepage opened');
 
-
     // =====================================
-    // STEP 2: SEARCH FOR PRODUCT
+    // STEP 3: SEARCH FOR PRODUCT
     // =====================================
 
-    const searchBox = page.locator(
-        '[data-test="search-query"]'
-    );
-
-    await expect(searchBox).toBeVisible();
-
-    await searchBox.fill('Leather toolbelt');
-
-    await page.locator('[data-test="search-submit"]').click();
+    await productSearchPage.searchProduct('Leather toolbelt');
 
     console.log('Product search submitted');
 
-
     // =====================================
-    // STEP 3: VERIFY SEARCH RESULTS
+    // STEP 4: VERIFY SEARCH RESULTS
     // =====================================
 
-    const productNames = page.locator(
-        '[data-test="product-name"]'
-    );
+    const searchResults =
+        await productSearchPage.verifySearchResults('Leather toolbelt');
 
-    const searchedProduct = productNames.filter({
-        hasText: /Leather toolbelt/i
-    });
+    const searchResultCount = await searchResults.count();
 
-    await expect(searchedProduct.first()).toBeVisible();
+    expect(searchResultCount).toBeGreaterThan(0);
 
     console.log('Leather toolbelt found in search results');
 
-
     // =====================================
-    // STEP 4: APPLY CATEGORY FILTER
+    // STEP 5: APPLY CATEGORY FILTER
     // =====================================
 
-    const categoryCheckbox = page.getByRole('checkbox', {
-        name: 'Tool Belts',
-        exact: true
-    });
-
-    await expect(categoryCheckbox).toBeVisible();
-
-    await categoryCheckbox.check();
-
-    await expect(categoryCheckbox).toBeChecked();
+    await productSearchPage.applyCategoryFilter();
 
     console.log('Category filter applied: Tool Belts');
 
-
     // =====================================
-    // STEP 5: APPLY BRAND FILTER
+    // STEP 6: APPLY BRAND FILTER
     // =====================================
 
-    const brandCheckbox = page.getByRole('checkbox', {
-        name: 'ForgeFlex Tools',
-        exact: true
-    });
-
-    await expect(brandCheckbox).toBeVisible();
-
-    await brandCheckbox.check();
-
-    await expect(brandCheckbox).toBeChecked();
+    await productSearchPage.applyBrandFilter();
 
     console.log('Brand filter applied: ForgeFlex Tools');
 
-
     // =====================================
-    // STEP 6: VERIFY FILTERED RESULTS
+    // STEP 7: VERIFY FILTERED PRODUCTS
     // =====================================
 
-    const filteredProducts = page.locator(
-        '[data-test="product-name"]'
-    );
+    const filteredProducts =
+        await productSearchPage.verifyFilteredProducts('Leather toolbelt');
 
-    const filteredProduct = filteredProducts.filter({
-        hasText: /Leather toolbelt/i
-    });
+    console.log('Filtered products:', filteredProducts);
 
-    await expect(filteredProduct.first()).toBeVisible();
+    expect(filteredProducts.length).toBeGreaterThan(0);
 
-    // Verify matching product names
-    const productList = await filteredProducts.allTextContents();
-
-    console.log('Filtered products:', productList);
-
-    expect(productList.length).toBeGreaterThan(0);
-
-    for (const productName of productList) {
-
-        expect(productName.toLowerCase()).toContain(
-            'leather toolbelt'
-        );
-
-    }
-
-    console.log('Product search and filters verified successfully');
+    console.log('A3 - Product search and filters verified successfully');
 
 });
