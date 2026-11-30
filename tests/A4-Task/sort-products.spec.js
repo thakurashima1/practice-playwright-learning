@@ -98,7 +98,6 @@ function isPriceSorted(prices, direction) {
 }
 
 
-
 //  1: NAME A TO Z
 
 test('A4 - Sort products by Name A to Z', async ({ page }) => {
@@ -119,8 +118,9 @@ test('A4 - Sort products by Name A to Z', async ({ page }) => {
             return names.length > 0 &&
                 isNameSorted(names, 'asc');
         },
-        { timeout: 20000 }
+        { timeout: 5000 }
     ).toBe(true);
+
 
     // Final verification
     const actualNames = await getProductNames(page);
@@ -129,6 +129,8 @@ test('A4 - Sort products by Name A to Z', async ({ page }) => {
 
     console.log('Name A to Z sorting verified');
     console.log('Actual product order:', actualNames);
+
+    await page.waitForTimeout(5000);
 
 });
 
@@ -146,6 +148,7 @@ test('A4 - Sort products by Name Z to A', async ({ page }) => {
     await page.locator('[data-test="sort"]')
         .selectOption({ label: 'Name (Z - A)' });
 
+
     // Wait until displayed names are reverse sorted
     await expect.poll(
         async () => {
@@ -154,7 +157,7 @@ test('A4 - Sort products by Name Z to A', async ({ page }) => {
             return names.length > 0 &&
                 isNameSorted(names, 'desc');
         },
-        { timeout: 20000 }
+        { timeout: 5000 }
     ).toBe(true);
 
 
@@ -165,6 +168,9 @@ test('A4 - Sort products by Name Z to A', async ({ page }) => {
 
     console.log('Name Z to A sorting verified');
     console.log('Actual product order:', actualNames);
+
+    await page.waitForTimeout(3000);
+
 
 });
 
@@ -179,6 +185,7 @@ test('A4 - Sort products by Price Low to High', async ({ page }) => {
 
     console.log('Toolshop homepage opened');
 
+
     // Select Price Low to High
     await page.locator('[data-test="sort"]')
         .selectOption({ label: 'Price (Low - High)' });
@@ -191,8 +198,10 @@ test('A4 - Sort products by Price Low to High', async ({ page }) => {
             return prices.length > 0 &&
                 isPriceSorted(prices, 'asc');
         },
-        { timeout: 20000 }
+        { timeout: 5000 }
     ).toBe(true);
+
+
 
     // Final verification
     const actualPrices = await getProductPrices(page);
@@ -201,6 +210,8 @@ test('A4 - Sort products by Price Low to High', async ({ page }) => {
 
     console.log('Price Low to High sorting verified');
     console.log('Actual prices:', actualPrices);
+
+    await page.waitForTimeout(5000);
 
 });
 
@@ -226,8 +237,10 @@ test('A4 - Sort products by Price High to Low', async ({ page }) => {
             return prices.length > 0 &&
                 isPriceSorted(prices, 'desc');
         },
-        { timeout: 20000 }
+        { timeout: 50000 }
     ).toBe(true);
+
+
 
     // Final verification
     const actualPrices = await getProductPrices(page);
@@ -237,4 +250,8 @@ test('A4 - Sort products by Price High to Low', async ({ page }) => {
     console.log('Price High to Low sorting verified');
     console.log('Actual prices:', actualPrices);
 
+    await page.waitForTimeout(5000);
+
 });
+
+

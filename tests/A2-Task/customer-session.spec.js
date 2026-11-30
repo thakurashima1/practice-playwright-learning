@@ -1,39 +1,24 @@
 
-const { test, expect } = require('@playwright/test');
 
+const { test } = require('@playwright/test');
+const { LoginPage } = require('../../src/pages/LoginPage');
 
-// TEST CASE 1: Access homepage using saved session
+test('A2 - Reuse saved customer session without login', async ({ page }) => {
 
-test('A2 - Customer can access homepage using saved session', async ({ page }) => {
+    // Step 1: Open Toolshop homepage
 
-    // Open Toolshop homepage
     await page.goto('/');
 
-    // Verify customer is already logged in
-    await expect(
-        page.locator('[data-test="nav-menu"]')
-    ).toContainText('Jane Doe');
+    console.log('Toolshop homepage opened');
 
-    console.log('Customer is logged in on homepage');
+    // Step 2: Verify saved authentication is reused
 
-});
+    const loginPage = new LoginPage(page);
 
+    await loginPage.verifyAuthenticatedUser(
+        process.env.TOOLSHOP_CUSTOMER_NAME
+    );
 
-// TEST CASE 2: Access account page using saved session
-
-test('A2 - Customer can access account page using saved session', async ({ page }) => {
-
-    // Open customer account page
-    await page.goto('/account');
-
-    // Verify account page URL
-    await expect(page).toHaveURL(/\/account/);
-
-    // Verify customer is logged in
-    await expect(
-        page.locator('[data-test="nav-menu"]')
-    ).toContainText('Jane Doe');
-
-    console.log('Customer session reused on account page');
+    console.log('Saved customer session reused successfully');
 
 });

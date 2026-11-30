@@ -1,77 +1,60 @@
 
-const { test: setup, expect } = require('@playwright/test');
-const fs = require('node:fs');
+
+const { test, expect } = require('@playwright/test');
 const path = require('node:path');
+const fs = require('node:fs');
 
-// STEP 1: Authentication file location
+const { LoginPage } = require('../../src/pages/LoginPage');
 
-const authDir = path.resolve(
+const authFile = path.join(
     __dirname,
-    '../../playwright/.auth'
+    '../../playwright/.auth/customer.json'
 );
 
-const authFile = path.join(authDir, 'customer.json');
+test('A2 - Login once and save customer session', async ({ page }) => {
 
+    // Step 1: Read customer credentials from environment
 
-// STEP 2: Login setup test
+    const email = process.env.TOOLSHOP_CUSTOMER_EMAIL;
+    const password = process.env.TOOLSHOP_CUSTOMER_PASSWORD;
+    const customerName = process.env.TOOLSHOP_CUSTOMER_NAME;
 
-setup('A2 - Login once and save customer session', async ({ page }) => {
+    expect(email, 'Customer email is missing in .env').toBeTruthy();
+    expect(password, 'Customer password is missing in .env').toBeTruthy();
+    expect(customerName, 'Customer name is missing in .env').toBeTruthy();
 
-    // STEP 3: Customer credentials
+    // Step 2: Open login page
 
-    const email = 'customer@practicesoftwaretesting.com';
-    const password = 'welcome01';
+    const loginPage = new LoginPage(page);
 
+    await loginPage.navigate();
 
-    // STEP 4: Create authentication folder
+    console.log('Toolshop login page opened');
 
-    fs.mkdirSync(authDir, {
+    // Step 3: Login using customer credentials
+
+    await loginPage.login(email, password);
+
+    console.log('Customer login submitted');
+
+    // Step 4: Verify successful authentication
+
+    await loginPage.verifyAuthenticatedUser(customerName);
+
+    console.log('Customer authenticated successfully');
+
+    // Step 5: Create authentication directory
+
+    fs.mkdirSync(path.dirname(authFile), {
         recursive: true
     });
 
-
-    // STEP 5: Open Toolshop login page
-
-    await page.goto('/auth/login');
-
-    console.log('Login page opened');
-
-
-    // STEP 6: Enter customer email
-
-    await page.locator('[data-test="email"]')
-        .fill(email);
-
-
-    // STEP 7: Enter customer password
-
-    await page.locator('[data-test="password"]')
-        .fill(password);
-
-
-    // STEP 8: Click Login button
-
-    await page.locator('[data-test="login-submit"]')
-        .click();
-
-
-    // STEP 9: Verify successful login
-
-    await expect(
-        page.locator('[data-test="nav-menu"]')
-    ).toContainText('Jane Doe', {
-        timeout: 15000
-    });
-
-    console.log('Customer login successful');
-
-
-    // STEP 10: Save authenticated session
+    // Step 6: Save authenticated session
 
     await page.context().storageState({
         path: authFile
     });
 
-    console.log('Customer session saved successfully');
+    console.log('Customer authentication state saved');
 
 });
