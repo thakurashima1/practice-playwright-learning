@@ -97,11 +97,25 @@ module.exports = defineConfig({
             }
         },
 
-        {
-         name: 'a10-mock-api',
-         testMatch: '**/A10-Task/empty-products-mock.spec.js',
-         use: {
+       {
+    name: 'a10-mock-api',
+    testMatch: '**/A10-Task/empty-products-mock.spec.js',
+    use: {
         serviceWorkers: 'block'
+    }
+},
+
+
+
+
+
+
+// Module B: Conduit application
+{
+    name: 'conduit',
+    testMatch: '**/Conduit/**/*.spec.js',
+    use: {
+        baseURL: 'https://conduit.bondaracademy.com',
     }
 }
 
